@@ -8,7 +8,7 @@
 # ----------------------------------------------------------------------------
 # ARCHITECTURAL CONTRACT
 # ----------------------------------------------------------------------------
-#   - Naming Pattern : ${ORG_NAME}-nxc-${NC_MODE}-<subpieza>
+#   - Naming Pattern : ${ORG_NAME}-nxc-${NC_MODE}-<subcomponent>
 #   - APM-S (std)    : Standalone Edition (local PostgreSQL + Valkey)
 #   - APM-C (iso)    : Isolated / Core-Linked Edition (CDV via L4 ambassador)
 #   - Networks (pre-created manually via Docker CLI, external: true):
@@ -47,6 +47,7 @@ x-nc-env: &nc-env
   NC_TEMP_DIR: ${NC_TEMP_DIR:-/var/www/html/tmp}
   NC_CHECK_DATA_PERMISSIONS: ${NC_CHECK_DATA_PERMISSIONS:-false}
   NC_REQUIRE_RCLONE_MOUNT: ${NC_REQUIRE_RCLONE_MOUNT:-true}
+  NEXTCLOUD_DATA_DIR: ${NC_CONTAINER_DATA_DIR:-/mnt/rclone/data}
   NC_PREVIEW_MAX_X: ${NC_PREVIEW_MAX_X:-2048}
   NC_PREVIEW_MAX_Y: ${NC_PREVIEW_MAX_Y:-2048}
 
@@ -165,10 +166,6 @@ services:
             echo "ERROR: /mnt/rclone/data is not an active mountpoint (Rclone FUSE not mounted)." >&2
             exit 1
           fi
-          if [ ! -L /var/www/html/data ]; then
-            rm -rf /var/www/html/data
-            ln -s /mnt/rclone/data /var/www/html/data
-          fi
         fi
         exec /entrypoint.sh true
     environment:
@@ -199,11 +196,12 @@ services:
       - /bin/sh
       - -c
       - |
+        DATA_DIR="$${NEXTCLOUD_DATA_DIR:-/mnt/rclone/data}"
         WAIT_COUNT=0
-        while [ ! -f /var/www/html/data/.ncdata ] && [ ! -f /var/www/html/data/.ocdata ]; do
+        while [ ! -f "$${DATA_DIR}/.ncdata" ] && [ ! -f "$${DATA_DIR}/.ocdata" ]; do
           WAIT_COUNT=$$((WAIT_COUNT + 1))
           if [ "$$WAIT_COUNT" -ge 15 ]; then
-            echo "ERROR: Nextcloud data sentinel (.ncdata/.ocdata) not found (storage not mounted)." >&2
+            echo "ERROR: Nextcloud data sentinel (.ncdata/.ocdata) not found in $${DATA_DIR}." >&2
             exit 1
           fi
           sleep 2
@@ -214,8 +212,8 @@ services:
         (
           while kill -0 "$$APP_PID" 2>/dev/null; do
             sleep 5
-            if [ ! -f /var/www/html/data/.ncdata ] && [ ! -f /var/www/html/data/.ocdata ]; then
-              echo "FATAL: Nextcloud data sentinel lost (FUSE disconnected). Exiting for self-heal..." >&2
+            if [ ! -f "$${DATA_DIR}/.ncdata" ] && [ ! -f "$${DATA_DIR}/.ocdata" ]; then
+              echo "FATAL: Nextcloud data sentinel lost in $${DATA_DIR} (FUSE disconnected). Exiting for self-heal..." >&2
               touch /tmp/.fuse_lost
               kill -TERM "$$APP_PID" 2>/dev/null || true
               exit 1
@@ -241,7 +239,7 @@ services:
         condition: service_healthy
         required: false
     healthcheck:
-      test: ["CMD-SHELL", "(test -f /var/www/html/data/.ncdata || test -f /var/www/html/data/.ocdata) && curl -fsS http://localhost/status.php >/dev/null"]
+      test: ["CMD-SHELL", "(test -f $${NEXTCLOUD_DATA_DIR:-/mnt/rclone/data}/.ncdata || test -f $${NEXTCLOUD_DATA_DIR:-/mnt/rclone/data}/.ocdata) && curl -fsS http://localhost/status.php >/dev/null"]
       interval: 15s
       timeout: 5s
       retries: 5
@@ -256,11 +254,12 @@ services:
       - /bin/sh
       - -c
       - |
+        DATA_DIR="$${NEXTCLOUD_DATA_DIR:-/mnt/rclone/data}"
         WAIT_COUNT=0
-        while [ ! -f /var/www/html/data/.ncdata ] && [ ! -f /var/www/html/data/.ocdata ]; do
+        while [ ! -f "$${DATA_DIR}/.ncdata" ] && [ ! -f "$${DATA_DIR}/.ocdata" ]; do
           WAIT_COUNT=$$((WAIT_COUNT + 1))
           if [ "$$WAIT_COUNT" -ge 15 ]; then
-            echo "ERROR: Nextcloud data sentinel (.ncdata/.ocdata) not found (storage not mounted)." >&2
+            echo "ERROR: Nextcloud data sentinel (.ncdata/.ocdata) not found in $${DATA_DIR}." >&2
             exit 1
           fi
           sleep 2
@@ -271,8 +270,8 @@ services:
         (
           while kill -0 "$$CRON_PID" 2>/dev/null; do
             sleep 5
-            if [ ! -f /var/www/html/data/.ncdata ] && [ ! -f /var/www/html/data/.ocdata ]; then
-              echo "FATAL: Nextcloud data sentinel lost (FUSE disconnected). Exiting for self-heal..." >&2
+            if [ ! -f "$${DATA_DIR}/.ncdata" ] && [ ! -f "$${DATA_DIR}/.ocdata" ]; then
+              echo "FATAL: Nextcloud data sentinel lost in $${DATA_DIR} (FUSE disconnected). Exiting for self-heal..." >&2
               touch /tmp/.fuse_lost
               kill -TERM "$$CRON_PID" 2>/dev/null || true
               exit 1
@@ -284,6 +283,7 @@ services:
     read_only: true
     environment:
       TZ: ${TZ:-America/Bogota}
+      NEXTCLOUD_DATA_DIR: ${NC_CONTAINER_DATA_DIR:-/mnt/rclone/data}
     volumes:
       - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-nxc-${NC_MODE:-std}-app:/var/www/html
       - ${NC_DATA_PATH:-./volumes/data}:/mnt/rclone:${NC_DATA_PROPAGATION:-rslave}
