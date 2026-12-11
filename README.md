@@ -23,7 +23,7 @@
 
 ### Core Architectural Principles
 - **Zero Public Ports:** Only the Nginx Ambassador (`<org>-nxc-<mode>-amb`) binds to loopback `127.0.0.1:${NC_APP_PORT}` (never `0.0.0.0` or `::`).
-- **Pre-Created External Networks:** Both `NC_INTERNAL_NETWORK` (`--internal`, zero WAN egress) and `DTZ_NETWORK` (Domain Trust Zone) are declared `external: true` and must be pre-created manually by the operator with required `--subnet` and ICC (`com.docker.network.bridge.enable_icc`) policies.
+- **Pre-Created External Networks:** `NC_INTERNAL_NETWORK` (`--internal`, zero WAN egress), `DTZ_NETWORK` (Domain Trust Zone, ambassador only), and `UOB_NETWORK` (Unified Outbound Bus with `enable_icc=false`, `ini` & `app` only) are declared `external: true` and must be pre-created manually by the operator.
 - **L7 + L4 Ambassador Encapsulation:** Only `<org>-nxc-<mode>-amb` attaches to `DTZ_NETWORK`. In `iso` mode, `stream {}` proxies TCP `:5432` and `:6379` to the external Core Data Vault (CDV) so internal workloads never touch `DTZ_NETWORK`.
 - **Deterministic One-Shot Initialization:** `<org>-nxc-<mode>-ini` (`NEXTCLOUD_UPDATE=1`, `restart: "no"`) completes installation and `scripts/init-nextcloud.sh` before `app`, `wrk`, and `push` start (`condition: service_completed_successfully`), eliminating hardcoded healthcheck timeouts.
 - **Rclone FUSE Self-Healing:** Parent-directory bind mounting (`/mnt/rclone` + `:rslave` propagation), local SSD `tempdirectory` & `nextcloud.log`, Valkey transactional file locking, and `.ncdata`/`.ocdata` sentinel watchdogs prevent empty-directory corruption and recover automatically from FUSE disconnects.
@@ -76,6 +76,7 @@ flowchart TB
 # 1. Pre-create isolated internal network and DTZ network
 docker network create --internal --subnet 10.20.1.0/24 acme-nxc-std-int
 docker network create --subnet 10.10.0.0/24 acme-dtz
+docker network create --opt com.docker.network.bridge.enable_icc=false icg-uob
 
 # 2. Configure environment (1:1 parity with .env.example)
 cp .env.example .env && chmod 600 .env

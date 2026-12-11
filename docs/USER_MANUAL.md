@@ -39,6 +39,9 @@ docker network create --internal --subnet 10.20.1.0/24 acme-nxc-std-int
 
 # Domain Trust Zone network (shared with edge proxy / CDV)
 docker network create --subnet 10.10.0.0/24 acme-dtz
+
+# Unified Outbound Bus (outbound WAN for ini & app only, zero lateral ICC)
+docker network create --opt com.docker.network.bridge.enable_icc=false icg-uob
 ```
 
 ---

@@ -7,7 +7,7 @@ Production Docker Compose **Application Packaged Module (APM)** for **Nextcloud*
 
 ## Architectural Constraints (Strict Invariants)
 1. **Zero Public Ports:** Never bind `0.0.0.0` or `::` in `docker-compose.yml`. Only `${ORG_NAME}-nxc-${NC_MODE}-amb` binds to `127.0.0.1:${NC_APP_PORT:-8080}:80`.
-2. **Pre-Created External Networks:** Both `NC_INTERNAL_NETWORK` (`--internal`) and `DTZ_NETWORK` are declared `external: true` and must never be auto-created by Compose. Only `nextcloud-amb` attaches to `DTZ_NETWORK`.
+2. **Pre-Created External Networks:** `NC_INTERNAL_NETWORK` (`--internal`), `DTZ_NETWORK`, and `UOB_NETWORK` (`enable_icc=false`) are declared `external: true` and must never be auto-created by Compose. Only `nextcloud-amb` attaches to `DTZ_NETWORK`, and only `nextcloud-init`/`nextcloud-app` attach to `UOB_NETWORK`.
 3. **ICG Naming Standard:** All containers and volume directories must follow `${ORG_NAME}-nxc-${NC_MODE}-<subcomponent>` (`amb`, `dbs-pgs`, `vlk`, `ini`, `app`, `wrk`, `push`).
 4. **1:1 `.env.example` Parity & No Blind `env_file:`:** Every `${VAR}` referenced in `docker-compose.yml` must exist in `.env.example`. Never attach `env_file: .env` to containers.
 5. **Image Tag Policy:** `docker-compose.yml` uses `:${VAR:-latest}` placeholders; `.env.example` pins the exact supported production tags (`35-apache`, `alpine`, `16-alpine`, `8-alpine`).

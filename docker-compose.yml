@@ -14,6 +14,7 @@
 #   - Networks (pre-created manually via Docker CLI, external: true):
 #       * NC_INTERNAL_NETWORK : Strictly internal APM bridge (no WAN egress)
 #       * DTZ_NETWORK         : Domain Trust Zone (ONLY ambassador attaches)
+#       * UOB_NETWORK         : Unified Outbound Bus (ini & app only, ICC=false)
 #   - Bind default   : 127.0.0.1:${NC_APP_PORT:-8080}:80 (zero 0.0.0.0 ports)
 # ============================================================================
 
@@ -58,6 +59,9 @@ networks:
   dtz-network:
     external: true
     name: ${DTZ_NETWORK:?DTZ_NETWORK must be set in .env}
+  uob-network:
+    external: true
+    name: ${UOB_NETWORK:?UOB_NETWORK must be set in .env}
 
 services:
 
@@ -177,6 +181,7 @@ services:
       - ./scripts/init-nextcloud.sh:/docker-entrypoint-hooks.d/post-installation/init-nextcloud.sh:ro
     networks:
       - apm-internal
+      - uob-network
     depends_on:
       nextcloud-amb:
         condition: service_healthy
@@ -229,6 +234,7 @@ services:
       - ${NC_DATA_PATH:-./volumes/data}:/mnt/rclone:${NC_DATA_PROPAGATION:-rslave}
     networks:
       - apm-internal
+      - uob-network
     depends_on:
       nextcloud-init:
         condition: service_completed_successfully
