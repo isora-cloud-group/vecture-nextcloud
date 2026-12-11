@@ -1,4 +1,4 @@
-# Changelog — `apm-nextcloud`
+# Changelog — `VECTURE-NEXTCLOUD`
 
 All notable changes to this project will be documented in this file.
 

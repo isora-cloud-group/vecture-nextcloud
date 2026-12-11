@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ============================================================================
-# APM-NEXTCLOUD — Nextcloud Post-Installation Hook
-# Repository: apm-nextcloud | Author: Sandra Gabriela Puerto Torres (SGPT)
+# VECTURE-NEXTCLOUD — Nextcloud Post-Installation Hook
+# Repository: VECTURE-NEXTCLOUD | Author: Sandra Gabriela Puerto Torres (SGPT)
 # Umbrella Org: Isora Cloud Group | License: Apache-2.0
 # ============================================================================
 # Rules applied:

@@ -1,8 +1,8 @@
 # ============================================================================
-# APM-NEXTCLOUD — Service Architecture
-# Repository: apm-nextcloud
+# VECTURE-NEXTCLOUD — Service Architecture
+# Repository: VECTURE-NEXTCLOUD
 # ============================================================================
-# Component ......... apm-nextcloud (APM: nxc)
+# Component ......... VECTURE-NEXTCLOUD (APM: nxc)
 # Revision .......... 1.0.0
 # License ........... Apache-2.0 (Isora Cloud Group)
 # ----------------------------------------------------------------------------
@@ -10,7 +10,7 @@
 # ----------------------------------------------------------------------------
 #   - Naming Pattern : ${ORG_NAME}-nxc-${NC_MODE}-<subcomponent>
 #   - APM-S (std)    : Standalone Edition (local PostgreSQL + Valkey)
-#   - APM-C (iso)    : Isolated / Core-Linked Edition (CDV via L4 ambassador)
+#   - APM-C (iso)    : Isolated Edition (CDV via L4 ambassador)
 #   - Networks (pre-created manually via Docker CLI, external: true):
 #       * NC_INTERNAL_NETWORK : Strictly internal APM bridge (no WAN egress)
 #       * DTZ_NETWORK         : Domain Trust Zone (ONLY ambassador attaches)

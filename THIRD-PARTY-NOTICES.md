@@ -1,4 +1,4 @@
-# Third-Party Notices — `apm-nextcloud`
+# Third-Party Notices — `VECTURE-NEXTCLOUD`
 
 > **Informational Notice Only (Not Legal Advice):**  
 > This repository packages orchestration manifests, scripts, and documentation licensed under **Apache-2.0**. Upstream container images and Nextcloud applications pulled at runtime remain governed by their own respective licenses.

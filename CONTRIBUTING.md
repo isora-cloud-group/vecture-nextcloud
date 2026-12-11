@@ -1,4 +1,4 @@
-# Contributing to `apm-nextcloud`
+# Contributing to `VECTURE-NEXTCLOUD`
 
 Thank you for contributing to **Isora Cloud Group (ICG)** infrastructure modules.
 

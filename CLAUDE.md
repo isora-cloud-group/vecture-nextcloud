@@ -1,9 +1,9 @@
-# CLAUDE.md — `apm-nextcloud` Guidelines & Architecture Directives
+# CLAUDE.md — `VECTURE-NEXTCLOUD` Guidelines & Architecture Directives
 
 > **«Isolation by design, not by discipline»**
 
 ## Repository Overview
-Production Docker Compose **Application Packaged Module (APM)** for **Nextcloud** (`nxc`), maintained under **Isora Cloud Group (ICG)**. Supports **Standalone (`std` / `APM-S`)** and **Isolated (`iso` / `APM-C`)** modes behind an encapsulated **L7 + L4 Nginx Ambassador**, using **Valkey** for in-memory locking/sessions and **Rclone VFS** (`--vfs-cache-mode full`) storage tiering.
+Production Docker Compose **Application Packaged Module (APM)** for **Nextcloud** (`nxc`) in the **Vecture** architecture (**Isora Cloud Group**). Supports **Standalone (`std` / `APM-S`)** and **Isolated (`iso` / `APM-C`)** modes behind an encapsulated **L7 + L4 Nginx Ambassador**, using **Valkey** for in-memory locking/sessions and **Rclone VFS** (`--vfs-cache-mode full`) storage tiering.
 
 ## Architectural Constraints (Strict Invariants)
 1. **Zero Public Ports:** Never bind `0.0.0.0` or `::` in `docker-compose.yml`. Only `${ORG_NAME}-nxc-${NC_MODE}-amb` binds to `127.0.0.1:${NC_APP_PORT:-8080}:80`.

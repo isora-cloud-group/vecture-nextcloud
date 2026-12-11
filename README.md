@@ -1,7 +1,7 @@
 <div align="center">
 
-# apm-nextcloud · Hardened Multi-Tenant Nextcloud APM
-### Standalone (`APM-S`) & Core-Linked Isolated (`APM-C`) Editions with L7/L4 Nginx Ambassador (`v1.0.0`)
+# VECTURE-NEXTCLOUD · Hardened Multi-Tenant Nextcloud APM
+### Standalone (`APM-S`) & Isolated (`APM-C`) Editions with L7/L4 Nginx Ambassador (`v1.0.0`)
 
 [![Umbrella Organization](https://img.shields.io/badge/Umbrella%20Org-Isora%20Cloud%20Group-0ea5e9?style=for-the-badge&logo=cloud&logoColor=white)](https://isora.com.co)
 [![Architect & Designer](https://img.shields.io/badge/Architect%20%26%20Designer-Sandra%20Gabriela%20Puerto%20Torres%20(SGPT)-f59e0b?style=for-the-badge&logo=shield&logoColor=white)](https://www.linkedin.com/in/sandra-puerto/)
@@ -19,7 +19,7 @@
 
 ## 1. Overview
 
-`apm-nextcloud` is a production-hardened **Application Packaged Module (APM)** for **Nextcloud** (`nxc`), designed by **Isora Cloud Group (ICG)** for multi-tenant deployments with strict network namespace isolation, **Valkey** in-memory locking, **L7 + L4 Nginx Ambassador** encapsulation, and **Rclone VFS (`--vfs-cache-mode full`)** storage tiering.
+`VECTURE-NEXTCLOUD` is a production-hardened **Application Packaged Module (APM)** for **Nextcloud** (`nxc`) in the **Vecture** architecture under **Isora Cloud Group (ICG)**, designed for multi-tenant deployments with strict network namespace isolation, **Valkey** in-memory locking, **L7 + L4 Nginx Ambassador** encapsulation, and **Rclone VFS (`--vfs-cache-mode full`)** storage tiering.
 
 ### Core Architectural Principles
 - **Zero Public Ports:** Only the Nginx Ambassador (`<org>-nxc-<mode>-amb`) binds to loopback `127.0.0.1:${NC_APP_PORT}` (never `0.0.0.0` or `::`).

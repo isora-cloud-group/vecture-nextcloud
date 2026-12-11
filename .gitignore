@@ -1,5 +1,5 @@
 # ============================================================================
-# apm-nextcloud — Git Ignore Rules
+# VECTURE-NEXTCLOUD — Git Ignore Rules
 # ============================================================================
 
 # Local environment secrets (preserve .env.example)

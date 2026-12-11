@@ -1,7 +1,7 @@
-# User Manual & Step-by-Step Deployment — `apm-nextcloud`
-### Standalone (`APM-S`) & Core-Linked Isolated (`APM-C`) Editions (`v1.0.0`)
+# User Manual & Step-by-Step Deployment — `VECTURE-NEXTCLOUD`
+### Standalone (`APM-S`) & Isolated (`APM-C`) Editions (`v1.0.0`)
 
-- **Component:** `apm-nextcloud` (`nxc`)
+- **Component:** `VECTURE-NEXTCLOUD` (`nxc`)
 - **Version:** `1.0.0`
 - **License:** `Apache-2.0`
 - **Author & Architect:** Sandra Gabriela Puerto Torres (SGPT) / Isora Cloud Group
@@ -67,7 +67,7 @@ openssl rand -base64 48 | tr -d '+/=\n' | cut -c1-48
   NC_DB_HOST=nextcloud-db
   NC_VALKEY_HOST=nextcloud-valkey
   ```
-- **Isolated / Core-Linked (`APM-C`):**
+- **Isolated (`APM-C`):**
   ```env
   ORG_NAME=acme
   NC_MODE=iso
