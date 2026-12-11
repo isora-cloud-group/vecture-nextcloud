@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.3] - 2026-12-11
+
+### Fixed
+- **Nginx Ambassador (`nginx:latest`) Healthcheck:** Updated `nextcloud-amb` healthcheck to `curl -fsS ... || wget -qO- ... || exit 1` so Debian-based `nginx:latest` (`curl`) and `nginx:alpine` (`wget`) both report `healthy`.
+
+---
+
 ## [1.0.2] - 2026-12-11
 
 ### Fixed

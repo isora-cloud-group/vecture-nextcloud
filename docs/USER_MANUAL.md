@@ -1,8 +1,8 @@
 # User Manual & Step-by-Step Deployment — `VECTURE-NEXTCLOUD`
-### Standalone (`APM-S`) & Isolated (`APM-C`) Editions (`v1.0.2`)
+### Standalone (`APM-S`) & Isolated (`APM-C`) Editions (`v1.0.3`)
 
 - **Component:** `VECTURE-NEXTCLOUD` (`nxc`)
-- **Version:** `1.0.2`
+- **Version:** `1.0.3`
 - **License:** `Apache-2.0`
 - **Author & Architect:** Sandra Gabriela Puerto Torres (SGPT) / Isora Cloud Group
 - **AI Engineering:** Google Antigravity AI
