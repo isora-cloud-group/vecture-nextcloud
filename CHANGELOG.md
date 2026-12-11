@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.2] - 2026-12-11
+
+### Fixed
+- **PostgreSQL 18+ (`postgres:latest`) Volume Mount:** Changed `nextcloud-db` volume target in `docker-compose.yml` from `/var/lib/postgresql/data` to `/var/lib/postgresql` to support official PostgreSQL 18+ `pg_ctlcluster` versioned layout while preserving 16/17 compatibility.
+
+---
+
 ## [1.0.1] - 2026-12-11
 
 ### Changed

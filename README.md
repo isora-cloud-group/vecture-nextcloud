@@ -1,7 +1,7 @@
 <div align="center">
 
 # VECTURE-NEXTCLOUD · Hardened Multi-Tenant Nextcloud APM
-### Standalone (`APM-S`) & Isolated (`APM-C`) Editions with L7/L4 Nginx Ambassador (`v1.0.1`)
+### Standalone (`APM-S`) & Isolated (`APM-C`) Editions with L7/L4 Nginx Ambassador (`v1.0.2`)
 
 [![Umbrella Organization](https://img.shields.io/badge/Umbrella%20Org-Isora%20Cloud%20Group-0ea5e9?style=for-the-badge&logo=cloud&logoColor=white)](https://isora.com.co)
 [![Architect & Designer](https://img.shields.io/badge/Architect%20%26%20Designer-Sandra%20Gabriela%20Puerto%20Torres%20(SGPT)-f59e0b?style=for-the-badge&logo=shield&logoColor=white)](https://www.linkedin.com/in/sandra-puerto/)

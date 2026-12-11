@@ -3,7 +3,7 @@
 # Repository: VECTURE-NEXTCLOUD
 # ============================================================================
 # Component ......... VECTURE-NEXTCLOUD (APM: nxc)
-# Revision .......... 1.0.1
+# Revision .......... 1.0.2
 # License ........... Apache-2.0 (Isora Cloud Group)
 # ----------------------------------------------------------------------------
 # ARCHITECTURAL CONTRACT
@@ -116,7 +116,7 @@ services:
       POSTGRES_USER: ${NC_DB_USER:?NC_DB_USER must be set in .env}
       POSTGRES_PASSWORD: ${NC_DB_PASSWORD:?NC_DB_PASSWORD must be set in .env}
     volumes:
-      - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-nxc-${NC_MODE:-std}-dbs-pgs:/var/lib/postgresql/data
+      - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-nxc-${NC_MODE:-std}-dbs-pgs:/var/lib/postgresql
     networks:
       - apm-internal
     security_opt:
