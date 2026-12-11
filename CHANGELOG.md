@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.1] - 2026-12-11
+
+### Changed
+- **Default `:latest` Image Policy:** Updated `.env.example` and documentation (`README.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `SECURITY.md`, `THIRD-PARTY-NOTICES.md`) so `NC_IMAGE_TAG`, `NGINX_IMAGE_TAG`, `PG_IMAGE_TAG`, and `VALKEY_IMAGE_TAG` default to `latest` (overridable per environment in `.env`), keeping the repository current without version-only updates.
+
+---
+
 ## [1.0.0] - 2026-12-11
 
 ### Added

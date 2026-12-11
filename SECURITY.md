@@ -3,7 +3,7 @@
 - **Repository:** `VECTURE-NEXTCLOUD`
 - **Security Operations:** `security@isora.com.co`
 - **General Contact:** `contact@isora.com.co`
-- **Revision:** `1.0.0`
+- **Revision:** `1.0.1`
 - **Status:** Active
 
 ---
