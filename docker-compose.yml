@@ -15,8 +15,10 @@
 #       * NC_INTERNAL_NETWORK : Strictly internal APM bridge (no WAN egress)
 #       * DTZ_NETWORK         : Domain Trust Zone (ONLY ambassador attaches)
 #       * UOB_NETWORK         : Unified Outbound Bus (ini & app only, ICC=false)
-#   - Bind default   : 127.0.0.1:${NC_APP_PORT:-8080}:80 (zero 0.0.0.0 ports)
+#   - Zero Host Ports: published strictly to DTZ_NETWORK (no localhost/0.0.0.0 binds)
 # ============================================================================
+
+name: vecture-${ORG_NAME:-acme}-nxc-${NC_MODE:-std}
 
 x-defaults: &defaults
   restart: unless-stopped
@@ -84,8 +86,6 @@ services:
       NC_EXT_DB_PORT: ${NC_EXT_DB_PORT:-5432}
       NC_EXT_VALKEY_HOST: ${NC_EXT_VALKEY_HOST:-acme-cdv-vlk}
       NC_EXT_VALKEY_PORT: ${NC_EXT_VALKEY_PORT:-6379}
-    ports:
-      - "127.0.0.1:${NC_APP_PORT:-8080}:80"
     volumes:
       - ./nginx/nginx.conf.template:/etc/nginx/nginx.conf.template:ro
     networks:
