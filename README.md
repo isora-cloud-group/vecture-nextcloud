@@ -27,6 +27,7 @@
 - **L7 + L4 Ambassador Encapsulation:** Only `<org>-nxc-<mode>-amb` attaches to `DTZ_NETWORK`. In `iso` mode, `stream {}` proxies TCP `:5432` and `:6379` to the external Core Data Vault (CDV) so internal workloads never touch `DTZ_NETWORK`.
 - **Deterministic One-Shot Initialization:** `<org>-nxc-<mode>-ini` (`NEXTCLOUD_UPDATE=1`, `restart: "no"`) completes installation and `scripts/init-nextcloud.sh` before `app`, `wrk`, and `push` start (`condition: service_completed_successfully`), eliminating hardcoded healthcheck timeouts.
 - **Rclone FUSE Self-Healing:** Parent-directory bind mounting (`/mnt/rclone` + `:rslave` propagation), local SSD `tempdirectory` & `nextcloud.log`, Valkey transactional file locking, and `.ncdata`/`.ocdata` sentinel watchdogs prevent empty-directory corruption and recover automatically from FUSE disconnects.
+- **1:1 `.env.example` Parity (`:latest` Default):** Every `${VAR}` interpolated in `docker-compose.yml` exists in `.env.example`, with both Compose placeholders (`:${VAR:-latest}`) and `.env.example` defaulting to `latest` (overridable per environment) so the repository stays current without version-only updates.
 
 ---
 

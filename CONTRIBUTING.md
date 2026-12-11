@@ -9,7 +9,7 @@ Thank you for contributing to **Isora Cloud Group (ICG)** infrastructure modules
 All pull requests must preserve the following invariants (defined in `CLAUDE.md`):
 1. **Zero Public Ports:** Never expose `0.0.0.0` or `::`.
 2. **External Pre-Created Networks:** `NC_INTERNAL_NETWORK` and `DTZ_NETWORK` must remain `external: true`.
-3. **1:1 `.env.example` Parity:** Every `${VAR}` in `docker-compose.yml` must exist in `.env.example`, with pinned tags in `.env.example` and `:latest` placeholders in `docker-compose.yml`.
+3. **1:1 `.env.example` Parity:** Every `${VAR}` in `docker-compose.yml` must exist in `.env.example`, with both `.env.example` and `docker-compose.yml` defaulting to `:latest` (overridable per environment) so the repository stays current without version-only updates.
 4. **No Blind `env_file:`:** Inject only explicit keys in `environment:`.
 5. **English & LF Hygiene:** All docs, configs, comments, and `scripts/*.sh` (`LF` line endings, `set -euo pipefail`) must be in English.
 

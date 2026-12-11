@@ -10,7 +10,7 @@ Production Docker Compose **Application Packaged Module (APM)** for **Nextcloud*
 2. **Pre-Created External Networks:** `NC_INTERNAL_NETWORK` (`--internal`), `DTZ_NETWORK`, and `UOB_NETWORK` (`enable_icc=false`) are declared `external: true` and must never be auto-created by Compose. Only `nextcloud-amb` attaches to `DTZ_NETWORK`, and only `nextcloud-init`/`nextcloud-app` attach to `UOB_NETWORK`.
 3. **ICG Naming Standard:** All containers and volume directories must follow `${ORG_NAME}-nxc-${NC_MODE}-<subcomponent>` (`amb`, `dbs-pgs`, `vlk`, `ini`, `app`, `wrk`, `push`).
 4. **1:1 `.env.example` Parity & No Blind `env_file:`:** Every `${VAR}` referenced in `docker-compose.yml` must exist in `.env.example`. Never attach `env_file: .env` to containers.
-5. **Image Tag Policy:** `docker-compose.yml` uses `:${VAR:-latest}` placeholders; `.env.example` pins the exact supported production tags (`35-apache`, `alpine`, `16-alpine`, `8-alpine`).
+5. **Image Tag Policy:** Both `docker-compose.yml` (`:${VAR:-latest}`) and `.env.example` (`*_IMAGE_TAG=latest`) default to `latest` so the repository stays current without version-bump commits; operators may override any tag in `.env` as needed.
 6. **Secret & Script Hygiene:** Never pass passwords in CLI flags (`REDISCLI_AUTH` only), never commit `.env` or `volumes/`, keep `scripts/*.sh` with `LF` line endings (`set -euo pipefail`).
 7. **Language Rule:** All code, configs, `.env.example`, `.gitignore`, and documentation must be written strictly in English.
 

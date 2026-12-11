@@ -9,12 +9,12 @@
 
 | Image / Project | Role | Upstream License | Managed Commercial Deployment Flag |
 |---|---|---|---|
-| `nextcloud` (`nextcloud:35-apache`) | Core collaboration platform (`ini`, `app`, `wrk`, `push`) | `AGPL-3.0` | `[LEGAL-REVIEW-REQUIRED]` |
+| `nextcloud` (`nextcloud:latest`) | Core collaboration platform (`ini`, `app`, `wrk`, `push`) | `AGPL-3.0` | `[LEGAL-REVIEW-REQUIRED]` |
 | `nextcloud/notify_push` | Real-time WebSocket push server | `AGPL-3.0` | `[LEGAL-REVIEW-REQUIRED]` |
 | `nextcloud/previewgenerator` | Pre-generated thumbnail worker | `AGPL-3.0` | `[LEGAL-REVIEW-REQUIRED]` |
-| `postgres` (`postgres:16-alpine`) | Relational database (`std` mode) | `PostgreSQL License` | Standard permissive |
-| `valkey/valkey` (`valkey/valkey:8-alpine`) | In-memory cache & transactional locks (`std` mode) | `BSD-3-Clause` | Standard permissive |
-| `nginx` (`nginx:alpine`) | L7 + L4 Stream Ambassador | `2-Clause BSD` | Standard permissive |
+| `postgres` (`postgres:latest`) | Relational database (`std` mode) | `PostgreSQL License` | Standard permissive |
+| `valkey/valkey` (`valkey/valkey:latest`) | In-memory cache & transactional locks (`std` mode) | `BSD-3-Clause` | Standard permissive |
+| `nginx` (`nginx:latest`) | L7 + L4 Stream Ambassador | `2-Clause BSD` | Standard permissive |
 
 ---
 

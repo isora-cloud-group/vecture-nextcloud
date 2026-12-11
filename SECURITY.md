@@ -12,7 +12,7 @@
 
 | Version | Supported | Notes |
 |---|---|---|
-| `1.0.x` | :white_check_mark: | Current production baseline (`Nextcloud 35`, `PostgreSQL 16`, `Valkey 8`) |
+| `1.0.x` | :white_check_mark: | Current production baseline (defaults to `:latest` tags; overridable per environment in `.env`) |
 
 ---
 
