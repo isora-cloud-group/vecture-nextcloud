@@ -1,0 +1,361 @@
+# ============================================================================
+# APM-NEXTCLOUD — Service Architecture
+# Repository: apm-nextcloud
+# ============================================================================
+# Component ......... apm-nextcloud (APM: nxc)
+# Revision .......... 1.0.0
+# License ........... Apache-2.0 (Isora Cloud Group)
+# ----------------------------------------------------------------------------
+# ARCHITECTURAL CONTRACT
+# ----------------------------------------------------------------------------
+#   - Naming Pattern : ${ORG_NAME}-nxc-${NC_MODE}-<subpieza>
+#   - APM-S (std)    : Standalone Edition (local PostgreSQL + Valkey)
+#   - APM-C (iso)    : Isolated / Core-Linked Edition (CDV via L4 ambassador)
+#   - Networks (pre-created manually via Docker CLI, external: true):
+#       * NC_INTERNAL_NETWORK : Strictly internal APM bridge (no WAN egress)
+#       * DTZ_NETWORK         : Domain Trust Zone (ONLY ambassador attaches)
+#   - Bind default   : 127.0.0.1:${NC_APP_PORT:-8080}:80 (zero 0.0.0.0 ports)
+# ============================================================================
+
+x-defaults: &defaults
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-nc-env: &nc-env
+  TZ: ${TZ:-America/Bogota}
+  NC_DOMAIN: ${NC_DOMAIN:?NC_DOMAIN must be set in .env}
+  POSTGRES_HOST: ${NC_DB_HOST:-nextcloud-db}:${NC_DB_PORT:-5432}
+  POSTGRES_DB: ${NC_DB_NAME:?NC_DB_NAME must be set in .env}
+  POSTGRES_USER: ${NC_DB_USER:?NC_DB_USER must be set in .env}
+  POSTGRES_PASSWORD: ${NC_DB_PASSWORD:?NC_DB_PASSWORD must be set in .env}
+  REDIS_HOST: ${NC_VALKEY_HOST:-nextcloud-valkey}
+  REDIS_HOST_PORT: ${NC_VALKEY_PORT:-6379}
+  REDIS_HOST_PASSWORD: ${NC_VALKEY_PASSWORD:?NC_VALKEY_PASSWORD must be set in .env}
+  NEXTCLOUD_ADMIN_USER: ${NC_ADMIN_USER:-cto}
+  NEXTCLOUD_ADMIN_PASSWORD: ${NC_ADMIN_PASSWORD:?NC_ADMIN_PASSWORD must be set in .env}
+  NEXTCLOUD_TRUSTED_DOMAINS: ${NC_DOMAIN:?NC_DOMAIN must be set in .env}
+  OVERWRITEPROTOCOL: https
+  OVERWRITECLIURL: https://${NC_DOMAIN:?NC_DOMAIN must be set in .env}
+  OVERWRITEHOST: ${NC_DOMAIN:?NC_DOMAIN must be set in .env}
+  TRUSTED_PROXIES: 172.16.0.0/12
+  PHP_UPLOAD_LIMIT: ${PHP_UPLOAD_LIMIT:-10G}
+  PHP_MEMORY_LIMIT: ${PHP_MEMORY_LIMIT:-1024M}
+  NC_TEMP_DIR: ${NC_TEMP_DIR:-/var/www/html/tmp}
+  NC_CHECK_DATA_PERMISSIONS: ${NC_CHECK_DATA_PERMISSIONS:-false}
+  NC_REQUIRE_RCLONE_MOUNT: ${NC_REQUIRE_RCLONE_MOUNT:-true}
+  NC_PREVIEW_MAX_X: ${NC_PREVIEW_MAX_X:-2048}
+  NC_PREVIEW_MAX_Y: ${NC_PREVIEW_MAX_Y:-2048}
+
+networks:
+  apm-internal:
+    external: true
+    name: ${NC_INTERNAL_NETWORK:?NC_INTERNAL_NETWORK must be set in .env}
+  dtz-network:
+    external: true
+    name: ${DTZ_NETWORK:?DTZ_NETWORK must be set in .env}
+
+services:
+
+  # --- L7 + L4 Nginx Ambassador (only container attached to DTZ_NETWORK) ---
+  nextcloud-amb:
+    <<: *defaults
+    image: nginx:${NGINX_IMAGE_TAG:-latest}
+    container_name: ${ORG_NAME:?ORG_NAME must be set in .env}-nxc-${NC_MODE:-std}-amb
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        envsubst '$${NC_EXT_DB_HOST} $${NC_EXT_DB_PORT} $${NC_EXT_VALKEY_HOST} $${NC_EXT_VALKEY_PORT} $${NC_MAX_BODY_SIZE}' \
+          < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
+        exec nginx -g 'daemon off;'
+    environment:
+      TZ: ${TZ:-America/Bogota}
+      NC_MAX_BODY_SIZE: ${NC_MAX_BODY_SIZE:-10G}
+      NC_EXT_DB_HOST: ${NC_EXT_DB_HOST:-acme-cdv-pgs}
+      NC_EXT_DB_PORT: ${NC_EXT_DB_PORT:-5432}
+      NC_EXT_VALKEY_HOST: ${NC_EXT_VALKEY_HOST:-acme-cdv-vlk}
+      NC_EXT_VALKEY_PORT: ${NC_EXT_VALKEY_PORT:-6379}
+    ports:
+      - "127.0.0.1:${NC_APP_PORT:-8080}:80"
+    volumes:
+      - ./nginx/nginx.conf.template:/etc/nginx/nginx.conf.template:ro
+    networks:
+      apm-internal:
+        aliases:
+          - nextcloud-nginx
+      dtz-network:
+        aliases:
+          - ${ORG_NAME:?ORG_NAME must be set in .env}-nxc-${NC_MODE:-std}-amb
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/nginx-health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  # --- Relational Database (PostgreSQL — APM-S / std only) ---
+  nextcloud-db:
+    <<: *defaults
+    profiles: ["std"]
+    image: postgres:${PG_IMAGE_TAG:-latest}
+    container_name: ${ORG_NAME:?ORG_NAME must be set in .env}-nxc-${NC_MODE:-std}-dbs-pgs
+    environment:
+      TZ: ${TZ:-America/Bogota}
+      POSTGRES_DB: ${NC_DB_NAME:?NC_DB_NAME must be set in .env}
+      POSTGRES_USER: ${NC_DB_USER:?NC_DB_USER must be set in .env}
+      POSTGRES_PASSWORD: ${NC_DB_PASSWORD:?NC_DB_PASSWORD must be set in .env}
+    volumes:
+      - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-nxc-${NC_MODE:-std}-dbs-pgs:/var/lib/postgresql/data
+    networks:
+      - apm-internal
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # --- In-Memory Cache & Locks (Valkey — APM-S / std only) ---
+  nextcloud-valkey:
+    <<: *defaults
+    profiles: ["std"]
+    image: valkey/valkey:${VALKEY_IMAGE_TAG:-latest}
+    container_name: ${ORG_NAME:?ORG_NAME must be set in .env}-nxc-${NC_MODE:-std}-vlk
+    environment:
+      TZ: ${TZ:-America/Bogota}
+      REDISCLI_AUTH: ${NC_VALKEY_PASSWORD:?NC_VALKEY_PASSWORD must be set in .env}
+    command: >
+      valkey-server
+      --requirepass ${NC_VALKEY_PASSWORD:?NC_VALKEY_PASSWORD must be set in .env}
+      --maxmemory ${NC_VALKEY_MAXMEMORY:-512mb}
+      --maxmemory-policy allkeys-lru
+    volumes:
+      - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-nxc-${NC_MODE:-std}-vlk:/data
+    networks:
+      - apm-internal
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # --- One-Shot Initialization & Upgrade (no hardcoded timeouts) ---
+  nextcloud-init:
+    <<: *defaults
+    restart: "no"
+    image: nextcloud:${NC_IMAGE_TAG:-latest}
+    container_name: ${ORG_NAME:?ORG_NAME must be set in .env}-nxc-${NC_MODE:-std}-ini
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        if [ "$${NC_REQUIRE_RCLONE_MOUNT:-true}" = "true" ]; then
+          if ! grep -q ' /mnt/rclone/data ' /proc/mounts; then
+            echo "ERROR: /mnt/rclone/data is not an active mountpoint (Rclone FUSE not mounted)." >&2
+            exit 1
+          fi
+          if [ ! -L /var/www/html/data ]; then
+            rm -rf /var/www/html/data
+            ln -s /mnt/rclone/data /var/www/html/data
+          fi
+        fi
+        exec /entrypoint.sh true
+    environment:
+      <<: *nc-env
+      NEXTCLOUD_UPDATE: "1"
+    volumes:
+      - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-nxc-${NC_MODE:-std}-app:/var/www/html
+      - ${NC_DATA_PATH:-./volumes/data}:/mnt/rclone:${NC_DATA_PROPAGATION:-rslave}
+      - ./scripts/init-nextcloud.sh:/docker-entrypoint-hooks.d/post-installation/init-nextcloud.sh:ro
+    networks:
+      - apm-internal
+    depends_on:
+      nextcloud-amb:
+        condition: service_healthy
+      nextcloud-db:
+        condition: service_healthy
+        required: false
+      nextcloud-valkey:
+        condition: service_healthy
+        required: false
+
+  # --- Nextcloud Application (isolated on NC_INTERNAL_NETWORK) ---
+  nextcloud-app:
+    <<: *defaults
+    image: nextcloud:${NC_IMAGE_TAG:-latest}
+    container_name: ${ORG_NAME:?ORG_NAME must be set in .env}-nxc-${NC_MODE:-std}-app
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        WAIT_COUNT=0
+        while [ ! -f /var/www/html/data/.ncdata ] && [ ! -f /var/www/html/data/.ocdata ]; do
+          WAIT_COUNT=$$((WAIT_COUNT + 1))
+          if [ "$$WAIT_COUNT" -ge 15 ]; then
+            echo "ERROR: Nextcloud data sentinel (.ncdata/.ocdata) not found (storage not mounted)." >&2
+            exit 1
+          fi
+          sleep 2
+        done
+        rm -f /tmp/.fuse_lost
+        /entrypoint.sh apache2-foreground &
+        APP_PID=$$!
+        (
+          while kill -0 "$$APP_PID" 2>/dev/null; do
+            sleep 5
+            if [ ! -f /var/www/html/data/.ncdata ] && [ ! -f /var/www/html/data/.ocdata ]; then
+              echo "FATAL: Nextcloud data sentinel lost (FUSE disconnected). Exiting for self-heal..." >&2
+              touch /tmp/.fuse_lost
+              kill -TERM "$$APP_PID" 2>/dev/null || true
+              exit 1
+            fi
+          done
+        ) &
+        wait "$$APP_PID"
+        if [ -f /tmp/.fuse_lost ]; then exit 1; fi
+    environment:
+      <<: *nc-env
+    volumes:
+      - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-nxc-${NC_MODE:-std}-app:/var/www/html
+      - ${NC_DATA_PATH:-./volumes/data}:/mnt/rclone:${NC_DATA_PROPAGATION:-rslave}
+    networks:
+      - apm-internal
+    depends_on:
+      nextcloud-init:
+        condition: service_completed_successfully
+      nextcloud-db:
+        condition: service_healthy
+        required: false
+      nextcloud-valkey:
+        condition: service_healthy
+        required: false
+    healthcheck:
+      test: ["CMD-SHELL", "(test -f /var/www/html/data/.ncdata || test -f /var/www/html/data/.ocdata) && curl -fsS http://localhost/status.php >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # --- Background Cron Worker (isolated on NC_INTERNAL_NETWORK) ---
+  nextcloud-wrk:
+    <<: *defaults
+    image: nextcloud:${NC_IMAGE_TAG:-latest}
+    container_name: ${ORG_NAME:?ORG_NAME must be set in .env}-nxc-${NC_MODE:-std}-wrk
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        WAIT_COUNT=0
+        while [ ! -f /var/www/html/data/.ncdata ] && [ ! -f /var/www/html/data/.ocdata ]; do
+          WAIT_COUNT=$$((WAIT_COUNT + 1))
+          if [ "$$WAIT_COUNT" -ge 15 ]; then
+            echo "ERROR: Nextcloud data sentinel (.ncdata/.ocdata) not found (storage not mounted)." >&2
+            exit 1
+          fi
+          sleep 2
+        done
+        rm -f /tmp/.fuse_lost
+        /cron.sh &
+        CRON_PID=$$!
+        (
+          while kill -0 "$$CRON_PID" 2>/dev/null; do
+            sleep 5
+            if [ ! -f /var/www/html/data/.ncdata ] && [ ! -f /var/www/html/data/.ocdata ]; then
+              echo "FATAL: Nextcloud data sentinel lost (FUSE disconnected). Exiting for self-heal..." >&2
+              touch /tmp/.fuse_lost
+              kill -TERM "$$CRON_PID" 2>/dev/null || true
+              exit 1
+            fi
+          done
+        ) &
+        wait "$$CRON_PID"
+        if [ -f /tmp/.fuse_lost ]; then exit 1; fi
+    read_only: true
+    environment:
+      TZ: ${TZ:-America/Bogota}
+    volumes:
+      - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-nxc-${NC_MODE:-std}-app:/var/www/html
+      - ${NC_DATA_PATH:-./volumes/data}:/mnt/rclone:${NC_DATA_PROPAGATION:-rslave}
+    tmpfs:
+      - /tmp:size=512m,mode=1777,nosuid,nodev,exec
+    networks:
+      - apm-internal
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETGID
+      - SETUID
+    depends_on:
+      nextcloud-init:
+        condition: service_completed_successfully
+      nextcloud-app:
+        condition: service_healthy
+
+  # --- Notify Push (WebSockets, isolated on NC_INTERNAL_NETWORK) ---
+  nextcloud-push:
+    <<: *defaults
+    image: nextcloud:${NC_IMAGE_TAG:-latest}
+    container_name: ${ORG_NAME:?ORG_NAME must be set in .env}-nxc-${NC_MODE:-std}-push
+    user: "33:33"
+    read_only: true
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        ARCH=$$(uname -m)
+        case "$$ARCH" in
+          arm64) ARCH="aarch64" ;;
+          armv7l) ARCH="armv7" ;;
+        esac
+        BINARY="/var/www/html/custom_apps/notify_push/bin/$${ARCH}/notify_push"
+        if [ ! -x "$$BINARY" ]; then
+          BINARY=$$(find /var/www/html/custom_apps/notify_push/bin -type f -name notify_push -perm /111 2>/dev/null | head -n 1)
+        fi
+        if [ -z "$$BINARY" ] || [ ! -x "$$BINARY" ]; then
+          echo "ERROR: notify_push binary not found or not executable for arch $$ARCH" >&2
+          exit 1
+        fi
+        exec "$$BINARY" /var/www/html/config/config.php
+    environment:
+      TZ: ${TZ:-America/Bogota}
+      PORT: 7867
+      REDIS_URL: redis://:${NC_VALKEY_PASSWORD:?NC_VALKEY_PASSWORD must be set in .env}@${NC_VALKEY_HOST:-nextcloud-valkey}:${NC_VALKEY_PORT:-6379}
+      # Internal URL avoids host loopbacks during self-check
+      NEXTCLOUD_URL: http://nextcloud-app
+    volumes:
+      - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-nxc-${NC_MODE:-std}-app:/var/www/html:ro
+    tmpfs:
+      - /tmp:size=16m,mode=1777,nosuid,nodev,noexec
+    networks:
+      - apm-internal
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      nextcloud-init:
+        condition: service_completed_successfully
+      nextcloud-app:
+        condition: service_healthy
+      nextcloud-valkey:
+        condition: service_healthy
+        required: false
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:7867/test/cookie | grep -q '^400$'"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
